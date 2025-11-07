@@ -2,35 +2,50 @@ import numpy as np
 import pandas as pd
 
 np.random.seed(42)
-N = 1000
 
-# variables 
-note_math   = np.round(np.clip(np.random.normal(12, 4, N), 0, 20), 2)
-note_info   = np.round(np.clip(np.random.normal(11, 5, N), 0, 20), 2)
-note_projet = np.round(np.clip(np.random.normal(13, 3.5, N), 0, 20), 2)
-assiduite   = np.round(np.clip(np.random.normal(85, 15, N), 0, 100), 2)
-participation = np.round(np.clip(np.random.normal(60, 25, N), 0, 100), 2)
+# nombre d'étudiants par classe
+N1 = 300 # en difficulté
+N2 = 300 # moyen
+N3 = 300 # excellent
+
+# generation des classe 
+
+note_math_diff   = np.round(np.clip(np.random.normal(6, 2, N1), 0, 20), 2)
+note_info_diff   = np.round(np.clip(np.random.normal(6, 2, N1), 0, 20), 2)
+note_projet_diff = np.round(np.clip(np.random.normal(7, 2, N1), 0, 20), 2)
+assiduite_diff   = np.round(np.clip(np.random.normal(60, 15, N1), 0, 100), 2)
+participation_diff = np.round(np.clip(np.random.normal(40, 20, N1), 0, 100), 2)
+classe_diff = ["En difficulté"] * N1
 
 
-# score pour déterminer la classe
-score = (0.3*note_math + 0.3*note_info + 0.2*note_projet) + 0.1*(assiduite/100) + 0.1*(participation/100)
-score += np.random.normal(0, 1.5, N)
+note_math_moy   = np.round(np.clip(np.random.normal(11, 2, N2), 0, 20), 2)
+note_info_moy   = np.round(np.clip(np.random.normal(11, 2, N2), 0, 20), 2)
+note_projet_moy = np.round(np.clip(np.random.normal(12, 2, N2), 0, 20), 2)
+assiduite_moy   = np.round(np.clip(np.random.normal(80, 10, N2), 0, 100), 2)
+participation_moy = np.round(np.clip(np.random.normal(65, 15, N2), 0, 100), 2)
+classe_moy = ["Moyen"] * N2
 
-# mettre le score entre 0 et 20
-score = np.clip(score, 0, 20)
 
-# 14+ : Excellent, 8-14 : Moyen, <8 : En difficulté
-labels = np.where(score >= 14, "Excellent",
-         np.where(score >= 8, "Moyen", "En difficulté"))
+note_math_exc   = np.round(np.clip(np.random.normal(16, 2, N3), 0, 20), 2)
+note_info_exc   = np.round(np.clip(np.random.normal(16, 2, N3), 0, 20), 2)
+note_projet_exc = np.round(np.clip(np.random.normal(17, 1.5, N3), 0, 20), 2)
+assiduite_exc   = np.round(np.clip(np.random.normal(95, 5, N3), 0, 100), 2)
+participation_exc = np.round(np.clip(np.random.normal(85, 10, N3), 0, 100), 2)
+classe_exc = ["Excellent"] * N3
 
+# groupement des données
 df = pd.DataFrame({
-    "note_math": note_math,
-    "note_info": note_info,
-    "note_projet": note_projet,
-    "assiduite": assiduite,
-    "participation": participation,
-    "classe": labels
+    "note_math": np.concatenate([note_math_diff, note_math_moy, note_math_exc]),
+    "note_info": np.concatenate([note_info_diff, note_info_moy, note_info_exc]),
+    "note_projet": np.concatenate([note_projet_diff, note_projet_moy, note_projet_exc]),
+    "assiduite": np.concatenate([assiduite_diff, assiduite_moy, assiduite_exc]),
+    "participation": np.concatenate([participation_diff, participation_moy, participation_exc]),
+    "classe": np.concatenate([classe_diff, classe_moy, classe_exc])
 })
 
+# melange des lignes
+df = df.sample(frac=1, random_state=42).reset_index(drop=True)
+
+# Sauvegarde
 df.to_csv("etudiants.csv", index=False)
-print("Dataset saved: etudiants.csv")
+print(df['classe'].value_counts())
