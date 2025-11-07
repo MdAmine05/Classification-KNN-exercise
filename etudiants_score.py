@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 np.random.seed(42)
-N = 500
+N = 1000
 
 # variables 
 note_math   = np.round(np.clip(np.random.normal(12, 4, N), 0, 20), 2)
@@ -13,14 +13,15 @@ participation = np.round(np.clip(np.random.normal(60, 25, N), 0, 100), 2)
 
 
 # score pour déterminer la classe
-score = (0.3*note_math + 0.3*note_info + 0.2*note_projet) + 0.1*(assiduite/100) + 0.1*(participation/100)
-score += np.random.normal(0, 1.5, N)
+score = (0.3*note_math + 0.3*note_info + 0.2*note_projet) + 0.1*(assiduite/5) + 0.1*(participation/5) 
 
-# mettre le score entre 0 et 20
-score = np.clip(score, 0, 20)
+score += np.random.normal(0, 2, N)  # bruit
+
+
+
 
 # 14+ : Excellent, 8-14 : Moyen, <8 : En difficulté
-labels = np.where(score >= 13, "Excellent",
+labels = np.where(score >= 15, "Excellent",
          np.where(score >= 9, "Moyen", "En difficulté"))
 
 df = pd.DataFrame({
