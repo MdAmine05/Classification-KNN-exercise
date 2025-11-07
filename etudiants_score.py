@@ -15,12 +15,11 @@ participation = np.round(np.clip(np.random.normal(60, 25, N), 0, 100), 2)
 # score pour déterminer la classe
 score = (0.3*note_math + 0.3*note_info + 0.2*note_projet) + 0.1*(assiduite/5) + 0.1*(participation/5) 
 
-score += np.random.normal(0, 2, N)  # bruit
 
 
 
 
-# 14+ : Excellent, 8-14 : Moyen, <8 : En difficulté
+# 15+ : Excellent, 9-15 : Moyen, <9 : En difficulté
 labels = np.where(score >= 15, "Excellent",
          np.where(score >= 9, "Moyen", "En difficulté"))
 
